@@ -94,7 +94,7 @@ def main():
         "pyjwt",
         "pyperclip",
         "python-dateutil",
-        "python-telegram-bot==12.8",
+        "python-telegram-bot==22.6",
         "pyOpenSSL",
         "requests",
         "rsa",
