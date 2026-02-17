@@ -110,7 +110,7 @@ def main():
         "web3",
         "websockets",
         "yarl",
-        "pandas_ta==0.3.14b",
+        "pandas_ta==0.4.71b0",
         "xrpl-py==3.0.0",
     ]
 
