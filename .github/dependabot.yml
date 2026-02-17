@@ -1,0 +1,92 @@
+# ============================================================
+# Dependabot Configuration
+# Docs: https://docs.github.com/en/code-security/dependabot
+# ============================================================
+# This file tells Dependabot which ecosystems to monitor.
+# Add/remove entries below to match YOUR project's stack.
+
+version: 2
+
+updates:
+  # ── npm / yarn / pnpm ──────────────────────────────────────
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "security"
+
+  # ── pip (Python) ───────────────────────────────────────────
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "security"
+
+  # ── GitHub Actions ─────────────────────────────────────────
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "ci"
+      - "dependencies"
+
+  # ── Docker ─────────────────────────────────────────────────
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "docker"
+      - "dependencies"
+
+  # ── Go modules ─────────────────────────────────────────────
+  # Uncomment if you use Go:
+  # - package-ecosystem: "gomod"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "daily"
+  #   labels:
+  #     - "dependencies"
+
+  # ── Maven / Gradle (Java) ─────────────────────────────────
+  # Uncomment if you use Maven:
+  # - package-ecosystem: "maven"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "daily"
+  #   labels:
+  #     - "dependencies"
+
+  # ── NuGet (.NET) ──────────────────────────────────────────
+  # Uncomment if you use .NET:
+  # - package-ecosystem: "nuget"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "daily"
+  #   labels:
+  #     - "dependencies"
+
+  # ── Composer (PHP) ────────────────────────────────────────
+  # Uncomment if you use PHP:
+  # - package-ecosystem: "composer"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "daily"
+  #   labels:
+  #     - "dependencies"
+
+  # ── Cargo (Rust) ──────────────────────────────────────────
+  # Uncomment if you use Rust:
+  # - package-ecosystem: "cargo"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "daily"
+  #   labels:
+  #     - "dependencies"

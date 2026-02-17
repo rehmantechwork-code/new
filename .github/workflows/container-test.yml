@@ -1,0 +1,111 @@
+# ============================================================
+#  Reusable Container Test Workflow
+# ============================================================
+#  Called by the main orchestrator to run tests in isolation.
+#  Accepts configurable inputs for ANY language / framework.
+# ============================================================
+
+name: "🐳 Container Test"
+
+on:
+  workflow_call:
+    inputs:
+      branch_ref:
+        description: "Git ref to checkout and test"
+        required: true
+        type: string
+      docker_image:
+        description: "Docker image for test environment"
+        required: true
+        type: string
+      install_command:
+        description: "Command to install dependencies"
+        required: true
+        type: string
+      test_command:
+        description: "Command to run the test suite"
+        required: true
+        type: string
+    outputs:
+      result:
+        description: "Test result — 'pass' or 'fail'"
+        value: ${{ jobs.test.outputs.result }}
+      log_artifact:
+        description: "Name of the uploaded log artifact"
+        value: ${{ jobs.test.outputs.log_artifact }}
+
+jobs:
+  test:
+    name: "🧪 Run Tests"
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.run.outputs.result }}
+      log_artifact: ${{ steps.run.outputs.log_artifact }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch_ref }}
+          fetch-depth: 0
+
+      - name: "🐳 Execute tests in container"
+        id: run
+        run: |
+          ARTIFACT_NAME="test-logs-$(date +%s)"
+          echo "log_artifact=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
+
+          # Build the test runner script
+          cat > /tmp/container-test.sh << 'TESTSCRIPT'
+          #!/bin/bash
+          set -euo pipefail
+
+          echo "════════════════════════════════════════════════"
+          echo "  🐳 Container Test Runner"
+          echo "════════════════════════════════════════════════"
+          echo "  Image:   $DOCKER_IMAGE"
+          echo "  Install: $INSTALL_CMD"
+          echo "  Test:    $TEST_CMD"
+          echo "════════════════════════════════════════════════"
+          echo ""
+
+          echo "📦 Step 1/2 — Installing dependencies..."
+          eval "$INSTALL_CMD"
+          echo ""
+
+          echo "🧪 Step 2/2 — Running tests..."
+          eval "$TEST_CMD"
+          TESTSCRIPT
+          chmod +x /tmp/container-test.sh
+
+          # Run in container
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -v /tmp/container-test.sh:/container-test.sh:ro \
+            -e DOCKER_IMAGE="${{ inputs.docker_image }}" \
+            -e INSTALL_CMD="${{ inputs.install_command }}" \
+            -e TEST_CMD="${{ inputs.test_command }}" \
+            -w /workspace \
+            "${{ inputs.docker_image }}" \
+            bash /container-test.sh 2>&1 | tee /tmp/test-output.log
+
+          EXIT_CODE=${PIPESTATUS[0]}
+
+          if [ $EXIT_CODE -eq 0 ]; then
+            echo "result=pass" >> "$GITHUB_OUTPUT"
+            echo "### ✅ Tests Passed" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+            echo "### ❌ Tests Failed (exit code: ${EXIT_CODE})" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -40 /tmp/test-output.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.run.outputs.log_artifact }}
+          path: /tmp/test-output.log
+          retention-days: 30
