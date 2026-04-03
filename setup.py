@@ -61,7 +61,7 @@ def main():
         "certifi",
         "coincurve",
         "cryptography",
-        "cython==3.0.0",
+        "cython==3.2.4",
         "cytoolz",
         "commlib-py",
         "docker",
