@@ -83,7 +83,7 @@ def main():
         "msgpack",
         "nose",
         "nose-exclude",
-        "numpy==1.26.4",
+        "numpy==2.4.5",
         "pandas",
         "pip",
         "pre-commit",
